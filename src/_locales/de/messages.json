@@ -1,0 +1,10 @@
+{
+  "extName": {"message": "Webfilter"},
+  "extDescription": {"message": "Sperrt Webseiten, solange die Lehrkraft den Webfilter eingeschaltet hat."},
+  "blockedTitle": {"message": "Blockierte Seite"},
+  "blockedIntro": {"message": "Ihre Organisation hat den Zugriff auf diese Seite oder Website blockiert."},
+  "allowOnly": {"message": "Ihre Organisation erlaubt zurzeit nur bestimmte Websites."},
+  "allowedPages": {"message": "Diese Websites können Sie öffnen:"},
+  "category_ai": {"message": "$HOST$ gehört zur Kategorie KI.", "placeholders": {"host": {"content": "$1"}}},
+  "category_games": {"message": "$HOST$ gehört zur Kategorie Spiele.", "placeholders": {"host": {"content": "$1"}}}
+}

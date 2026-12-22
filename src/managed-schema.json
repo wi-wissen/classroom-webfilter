@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "properties": {
+    "service": {
+      "title": "Address of the filter service",
+      "description": "http://127.0.0.1:<port>/<path> on this device, or an https address.",
+      "type": "string"
+    }
+  }
+}

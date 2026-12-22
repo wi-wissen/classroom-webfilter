@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "revision": "example-1",
+  "mode": "block",
+  "categories": ["ai"],
+  "block": ["example.net"],
+  "allow": []
+}

@@ -1,0 +1,20 @@
+{
+  "name": "classroom-webfilter",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web filter for Firefox and Chromium, switched by a service on the same device.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/core.test.mjs",
+    "build": "node scripts/build.mjs",
+    "lint": "web-ext lint --source-dir dist/firefox --self-hosted",
+    "test:firefox": "node test/e2e/firefox.mjs",
+    "test:chromium": "node test/e2e/chromium.mjs",
+    "example": "node example/serve.mjs"
+  },
+  "devDependencies": {
+    "selenium-webdriver": "4.55.0",
+    "web-ext": "10.8.0"
+  }
+}

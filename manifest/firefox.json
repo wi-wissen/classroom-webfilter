@@ -1,0 +1,37 @@
+{
+  "manifest_version": 2,
+  "background": {
+    "scripts": [
+      "core.js",
+      "background.js"
+    ],
+    "persistent": true
+  },
+  "icons": {
+    "48": "icons/icon.svg",
+    "96": "icons/icon.svg"
+  },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "webNavigation",
+    "tabs",
+    "storage",
+    "<all_urls>"
+  ],
+  "web_accessible_resources": [
+    "blocked.html"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "classroom-webfilter@wi-wissen.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      },
+      "update_url": "https://github.com/wi-wissen/classroom-webfilter/releases/latest/download/updates.json"
+    }
+  }
+}

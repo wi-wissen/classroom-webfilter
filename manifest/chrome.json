@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "120",
+  "background": { "service_worker": "background.js" },
+  "icons": { "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "permissions": ["declarativeNetRequestWithHostAccess", "webNavigation", "tabs", "storage", "alarms"],
+  "host_permissions": ["<all_urls>"],
+  "storage": { "managed_schema": "managed-schema.json" },
+  "web_accessible_resources": [{ "resources": ["blocked.html"], "matches": ["<all_urls>"] }]
+}

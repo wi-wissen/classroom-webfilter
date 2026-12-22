@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run lint
+      - uses: actions/upload-artifact@v4
+        with:
+          name: classroom-webfilter-unsigned
+          path: |
+            dist/*.xpi
+            dist/*.zip
+
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, chromium]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Firefox
+        if: matrix.browser == 'firefox'
+        run: |
+          curl -fsSL 'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=de' | tar xJ -C "$RUNNER_TEMP"
+          FIREFOX_BIN="$RUNNER_TEMP/firefox/firefox" npm run test:firefox
+      - name: Chromium
+        if: matrix.browser == 'chromium'
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          sudo mkdir -p /etc/chromium/policies/managed /etc/opt/chrome_for_testing/policies/managed
+          sudo chown -R "$USER" /etc/chromium /etc/opt/chrome_for_testing
+          npm run test:chromium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.browser }}
+          path: dist/shots
+          if-no-files-found: ignore
