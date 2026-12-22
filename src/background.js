@@ -11,12 +11,18 @@ const CHROMIUM = typeof importScripts === 'function';
 
 const POLL_MS = 2000;
 const TIMEOUT_MS = 1500;
+const LISTS = 'https://classroom-webfilter.wi7.net/lists/';
+const LISTS_MS = 6 * 60 * 60 * 1000;
+const LISTS_RETRY_MS = 10 * 60 * 1000;
 const BLOCKED_PAGE = api.runtime.getURL('blocked.html');
 
 let policy = Core.OFF;
 let applied = null; // the text of the answer in force
 let service = null; // address of the filter service, null: not set up
-let categories = null; // the lists of this extension
+let categories = null; // the lists in force
+let texts = null; // their text by category
+let freshTexts = null; // lists from the website, not yet in force
+let nextLists = 0; // when to ask the website again
 let running = null;
 
 // ---------- the filter service ----------
@@ -36,18 +42,59 @@ async function findService() {
   return null;
 }
 
-// The lists come with the extension and are updated with it.
+// ---------- the lists ----------
+
+const readOwn = async (file) => (await fetch(api.runtime.getURL(`lists/${file}`))).text();
+
+// The lists come with the extension; the last ones from the website, kept in
+// the profile, replace them.
 async function loadCategories() {
-  const read = async (file) => (await fetch(api.runtime.getURL(`lists/${file}`))).text();
-  const known = Object.entries(JSON.parse(await read('categories.json')));
-  return Object.fromEntries(await Promise.all(known.map(async ([id, { redirects = [] }]) =>
-    [id, { redirects, set: Core.createSet((await read(`${id}.txt`)).split('\n')) }])));
+  const known = JSON.parse(await readOwn('categories.json'));
+  if (!texts) {
+    const { lists } = await api.storage.local.get('lists').catch(() => ({}));
+    const kept = lists?.version === api.runtime.getManifest().version ? lists : null;
+    texts = Object.fromEntries(await Promise.all(Object.keys(known).map(async (id) => [id, kept?.texts[id] ?? await readOwn(`${id}.txt`)])));
+    nextLists = Math.min(kept?.next ?? 0, Date.now() + LISTS_MS); // the clock may have been wrong
+  }
+  return Object.fromEntries(Object.entries(known).map(([id, { redirects = [] }]) =>
+    [id, { redirects, set: Core.createSet(texts[id].split('\n')) }]));
+}
+
+// Fetches the current lists from the website. A list that is missing or looks
+// wrong is left out, then the last good one stays.
+async function fetchLists() {
+  nextLists = Date.now() + LISTS_RETRY_MS;
+  const { lists: address = LISTS } = await api.storage.managed.get('lists').catch(() => ({}));
+  if (!address) return; // switched off by the administrator
+  const base = new URL(address.endsWith('/') ? address : `${address}/`);
+  if (base.protocol !== 'https:' && !(base.protocol === 'http:' && Core.isLoopback(base))) return;
+  let complete = true;
+  const found = { ...texts };
+  await Promise.all(Object.keys(texts).map(async (id) => {
+    try {
+      const answer = await fetch(new URL(`${id}.txt`, base), { cache: 'no-cache', credentials: 'omit', signal: AbortSignal.timeout(20000) });
+      const text = answer.ok ? await answer.text() : '';
+      if (!Core.isUsableList(text, await readOwn(`${id}.txt`))) throw new Error('not usable');
+      found[id] = text;
+    } catch (error) {
+      complete = false;
+      console.debug(`Webfilter: list ${id}:`, error);
+    }
+  }));
+  if (complete) nextLists = Date.now() + LISTS_MS;
+  if (Object.keys(found).some((id) => found[id] !== texts[id])) freshTexts = found;
+  await api.storage.local.set({ lists: { version: api.runtime.getManifest().version, next: nextLists, texts: found } });
 }
 
 async function update() {
   service ??= await findService();
   if (!service) return;
+  if (freshTexts) {
+    texts = freshTexts;
+    freshTexts = categories = applied = null;
+  }
   categories ??= await loadCategories();
+  if (Date.now() >= nextLists) fetchLists().catch((error) => console.debug('Webfilter:', error));
   // Tells the service what is in force and which categories there are.
   const address = new URL(service);
   address.searchParams.set('applied', policy.revision);

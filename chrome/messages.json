@@ -1,0 +1,16 @@
+{
+  "de": {
+    "tabTitle": "$1",
+    "blockedTitle": "Diese Seite ist blockiert",
+    "blockedIntro": "Deine Organisation lässt nicht zu, dass du diese Website aufrufst",
+    "allowOnly": "Deine Organisation lässt zurzeit nur bestimmte Websites zu",
+    "allowedPages": "Diese Websites kannst du aufrufen:"
+  },
+  "en": {
+    "tabTitle": "$1",
+    "blockedTitle": "This page is blocked",
+    "blockedIntro": "Your organization doesn’t allow you to view this site",
+    "allowOnly": "Your organization allows only certain sites at the moment",
+    "allowedPages": "You can view these sites:"
+  }
+}

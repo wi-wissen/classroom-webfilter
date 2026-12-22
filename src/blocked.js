@@ -6,7 +6,7 @@ const text = (name, ...values) => api.i18n.getMessage(name, values);
 const $ = (id) => document.getElementById(id);
 
 document.documentElement.lang = api.i18n.getUILanguage();
-document.title = $('title').textContent = text('blockedTitle');
+$('title').textContent = text('blockedTitle');
 $('intro').textContent = text('blockedIntro');
 
 async function explain() {
@@ -17,6 +17,7 @@ async function explain() {
   } catch {
     return;
   }
+  document.title = text('tabTitle', host); // Chromium shows the site there, Firefox a fixed title
   const why = await api.runtime.sendMessage({ type: 'why', url, frame: window !== window.top });
   if (why?.action !== 'block') return;
   if (why.mode === 'allow') {

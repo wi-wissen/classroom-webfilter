@@ -13,7 +13,7 @@ if (!binary) throw new Error('Set FIREFOX_BIN.');
 const id = 'classroom-webfilter@wi-wissen.github.io';
 await mkdir(`${dirname(binary)}/distribution`, { recursive: true });
 await writeFile(`${dirname(binary)}/distribution/policies.json`, JSON.stringify({
-  policies: { '3rdparty': { Extensions: { [id]: { service: `http://127.0.0.1:${PORT}/state` } } } },
+  policies: { '3rdparty': { Extensions: { [id]: { service: `http://127.0.0.1:${PORT}/state`, lists: `http://127.0.0.1:${PORT}/lists/` } } } },
 }));
 
 process.env.MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = '1';

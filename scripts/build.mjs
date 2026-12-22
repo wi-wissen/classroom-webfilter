@@ -1,4 +1,5 @@
-// Builds dist/firefox and dist/chrome from src/ and zips them.
+// Builds dist/firefox and dist/chrome from src/ and zips them. For Chromium,
+// chrome/ replaces what makes the blocked page look like Firefox's.
 // Usage: VERSION=1.2.0 node scripts/build.mjs
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -23,6 +24,16 @@ for (const target of ['firefox', 'chrome']) {
   const skip = new Set(SKIP[target].map((file) => `${root}src/${file}`));
   await mkdir(out, { recursive: true });
   await cp(root + 'src/', out, { recursive: true, filter: (file) => !skip.has(file) });
+  if (target === 'chrome') {
+    await cp(root + 'chrome/blocked.css', out + 'blocked.css');
+    await cp(root + 'chrome/icons/', out + 'icons/', { recursive: true });
+    for (const [language, texts] of Object.entries(await readJson('chrome/messages.json'))) {
+      const file = `_locales/${language}/messages.json`;
+      const messages = await readJson('src/' + file);
+      for (const [name, message] of Object.entries(texts)) messages[name] = { message };
+      await writeFile(out + file, JSON.stringify(messages, null, 2) + '\n');
+    }
+  }
   const manifest = { ...base, ...await readJson(`manifest/${target}.json`), version };
   await writeFile(out + 'manifest.json', JSON.stringify(manifest, null, 2) + '\n');
   const zip = `${root}dist/classroom-webfilter-${target}.${target === 'firefox' ? 'xpi' : 'zip'}`;

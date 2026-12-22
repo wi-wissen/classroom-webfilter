@@ -60,3 +60,11 @@ jobs:
             '{addons: {"classroom-webfilter@wi-wissen.github.io": {updates: [{version: $v, update_link: "\($base)/classroom-webfilter-firefox.xpi"}]}}}' > dist/updates.json
           gh release create "v$VERSION" dist/classroom-webfilter-firefox.xpi dist/classroom-webfilter-chrome.zip dist/updates.json \
             --target "$(git rev-parse HEAD)" --title "Classroom Webfilter $VERSION" --generate-notes
+
+  pages:
+    needs: release
+    uses: ./.github/workflows/pages.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

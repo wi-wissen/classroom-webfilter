@@ -68,6 +68,13 @@
     return String(text).split(/\r?\n/).filter((line) => parseEntry(line));
   }
 
+  // Whether a list from the website may replace the one of the extension: only
+  // websites in it, no whole top-level domain, and not suddenly much shorter.
+  function isUsableList(text, builtIn) {
+    const lines = String(text).split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
+    return lines.every((line) => parseEntry(line) && /^[^/]*[^/.]\.[^/.]/.test(line)) && lines.length * 2 >= parseList(builtIn).length;
+  }
+
   function strings(value) {
     return Array.isArray(value) ? value.filter((v) => typeof v === 'string') : [];
   }
@@ -178,5 +185,5 @@
     return rules;
   }
 
-  root.WebfilterCore = { parseEntry, parseList, parseState, createSet, createPolicy, createRules, decide, isLoopback, OFF };
+  root.WebfilterCore = { parseEntry, parseList, isUsableList, parseState, createSet, createPolicy, createRules, decide, isLoopback, OFF };
 })(globalThis);

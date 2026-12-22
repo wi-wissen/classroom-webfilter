@@ -1,6 +1,7 @@
 {
   "extName": {"message": "Webfilter"},
   "extDescription": {"message": "Sperrt Webseiten, solange die Lehrkraft den Webfilter eingeschaltet hat."},
+  "tabTitle": {"message": "Blockierte Seite"},
   "blockedTitle": {"message": "Blockierte Seite"},
   "blockedIntro": {"message": "Ihre Organisation hat den Zugriff auf diese Seite oder Website blockiert."},
   "allowOnly": {"message": "Ihre Organisation erlaubt zurzeit nur bestimmte Websites."},

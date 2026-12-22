@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom Webfilter</title>
+<meta name="description" content="A web filter for Firefox and Chromium that the teacher switches on for a lesson. Made for school computers.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f9f9fb; --surface: #ffffff; --fg: #15141a; --muted: #5b5b66; --faint: #c9c9d1; --line: #e0e0e6;
+    --accent: #0061e0; --accent-fg: #ffffff; --code: #f0f0f4;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1b22; --surface: #2b2a33; --fg: #fbfbfe; --muted: #a5a4b0; --faint: #4d4c57; --line: #3a3944;
+      --accent: #00ddff; --accent-fg: #15141a; --code: #2b2a33; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 56px max(20px, env(safe-area-inset-left)) 72px; display: grid; gap: 64px; }
+  header { display: grid; gap: 20px; justify-items: start; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 44px; height: 44px; }
+  h1 { font-size: 34px; line-height: 1.1; margin: 0; letter-spacing: -.02em; }
+  .lead { font-size: 20px; color: var(--muted); margin: 0; max-width: 34em; text-wrap: balance; }
+  .downloads { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; border-radius: 8px; font-weight: 600; text-decoration: none;
+    border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .btn:hover { filter: brightness(1.05); }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .btn small { font-weight: 400; opacity: .8; }
+  .meta { font-size: 14px; color: var(--muted); margin: 0; }
+  .meta a { color: inherit; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  h2 { font-size: 22px; margin: 0 0 16px; letter-spacing: -.01em; }
+  .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 32px; }
+  .points h3 { font-size: 16px; margin: 0 0 4px; }
+  .points p { margin: 0; color: var(--muted); }
+  .tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+  .tabs button { font: inherit; font-size: 15px; border: 0; background: var(--surface); color: var(--fg); padding: 8px 16px; cursor: pointer; }
+  .tabs button + button { border-left: 1px solid var(--line); }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); }
+  ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; max-width: 40em; }
+  code, kbd { font-family: var(--mono); font-size: .88em; background: var(--code); border-radius: 4px; padding: 1px 5px; }
+  kbd { border: 1px solid var(--line); }
+  .note { color: var(--muted); font-size: 15px; max-width: 40em; margin: 16px 0 0; }
+  footer { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer a { color: inherit; }
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  pre { margin: 16px 0 0; padding: 16px; background: var(--code); border-radius: 8px; overflow-x: auto; font: 13px/1.5 var(--mono); }
+  pre code { padding: 0; background: none; font-size: inherit; }
+  a { color: var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="brand"><img src="assets/icon.svg" alt=""><h1>Classroom Webfilter</h1></div>
+    <p class="lead">Block AI or games for a lesson, or allow only certain websites. Switched on and off while the browser is running. Made for school computers.</p>
+    <div class="downloads" id="downloads">
+      <a class="btn" id="dl-firefox" href="classroom-webfilter-firefox.xpi">Add to Firefox</a>
+      <a class="btn" id="dl-chrome" href="https://github.com/wi-wissen/classroom-webfilter/releases/latest/download/classroom-webfilter-chrome.zip">Download for Chromium <small>Chrome, Edge, Brave</small></a>
+    </div>
+    <p class="meta" id="version">Free and open source. <a href="https://github.com/wi-wissen/classroom-webfilter/releases">All releases</a></p>
+  </header>
+
+  <figure>
+    <div class="shots">
+      <img src="assets/firefox.png" width="1440" height="800" alt="A blocked page in Firefox">
+      <img src="assets/chromium.png" width="1440" height="800" alt="A blocked page in Chromium">
+    </div>
+    <figcaption>The blocked page looks like the browser’s own, here in Firefox and in Chromium. In German and English, light and dark.</figcaption>
+  </figure>
+
+  <section>
+    <h2>What it does</h2>
+    <div class="points">
+      <div><h3>Block</h3><p>The lists <a href="lists/ai.txt">AI</a> and <a href="lists/games.txt">games</a>, and any website you add.</p></div>
+      <div><h3>Allow only</h3><p>Nothing but the websites you list, for example Wikipedia. The blocked page links to them.</p></div>
+      <div><h3>At once</h3><p>Changes apply within about two seconds, also to open pages. Afterwards blocked pages come back by themselves.</p></div>
+      <div><h3>Search without AI</h3><p>With AI blocked, DuckDuckGo opens its version without AI. Search engines that answer with AI are blocked.</p></div>
+      <div><h3>Current lists</h3><p>The lists come with the extension and are refreshed from this website every few hours.</p></div>
+      <div><h3>Private</h3><p>Pages are checked on the device. Nobody is told which pages are opened.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Set up</h2>
+    <p>On its own the extension does nothing. It asks a small service on the same device what is blocked right now, and the administrator sets the address of this service by policy. <a href="https://github.com/wi-wissen/classroom-webfilter#the-filter-service">What the service has to answer</a> is a short JSON text.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-firefox" aria-selected="true" aria-controls="panel-firefox">Firefox</button>
+      <button role="tab" id="tab-chrome" aria-selected="false" aria-controls="panel-chrome">Chromium, Chrome, Edge</button>
+    </div>
+    <div id="panel-firefox" role="tabpanel" aria-labelledby="tab-firefox">
+      <p class="note">Add this to <code>policies.json</code>. Firefox then installs the extension by itself and keeps it up to date.</p>
+      <pre><code>{
+  "policies": {
+    "ExtensionSettings": {
+      "classroom-webfilter@wi-wissen.github.io": {
+        "installation_mode": "force_installed",
+        "install_url": "https://github.com/wi-wissen/classroom-webfilter/releases/latest/download/classroom-webfilter-firefox.xpi",
+        "private_browsing": true
+      }
+    },
+    "3rdparty": {
+      "Extensions": {
+        "classroom-webfilter@wi-wissen.github.io": { "service": "http://127.0.0.1:910/state" }
+      }
+    }
+  }
+}</code></pre>
+    </div>
+    <div id="panel-chrome" role="tabpanel" aria-labelledby="tab-chrome" hidden>
+      <ol class="steps">
+        <li>Download the ZIP above and unzip it into a folder you keep.</li>
+        <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+        <li>Click <strong>Load unpacked</strong> and select the folder. Note the extension’s ID.</li>
+        <li>Set the managed policy below with this ID.</li>
+      </ol>
+      <pre><code>{ "3rdparty": { "extensions": { "&lt;extension id&gt;": { "service": "http://127.0.0.1:910/state" } } } }</code></pre>
+      <p class="note">A package that a policy can install does not exist yet. The extension does not update itself here, its lists do.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>MIT License</span>
+    <a href="https://github.com/wi-wissen/classroom-webfilter">Source code on GitHub</a>
+    <a href="https://github.com/wi-wissen/classroom-webfilter/issues">Report a missing or wrong website</a>
+  </footer>
+</main>
+<script>
+  (function () {
+    var isFirefox = /\bFirefox\//.test(navigator.userAgent);
+    var ff = document.getElementById('dl-firefox');
+    var cr = document.getElementById('dl-chrome');
+    var first = isFirefox ? ff : cr;
+    first.classList.add('primary');
+    first.parentNode.insertBefore(first, first.parentNode.firstChild);
+
+    var tabs = ['firefox', 'chrome'];
+    function select(name) {
+      tabs.forEach(function (t) {
+        document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === name));
+        document.getElementById('panel-' + t).hidden = t !== name;
+      });
+    }
+    tabs.forEach(function (t) {
+      document.getElementById('tab-' + t).addEventListener('click', function () { select(t); });
+    });
+    select(isFirefox ? 'firefox' : 'chrome');
+
+    fetch('latest.json', { cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var el = document.getElementById('version');
+        if (data && data.version) {
+          el.firstChild.textContent = 'Version ' + data.version + ' · Free and open source. ';
+        } else {
+          document.getElementById('downloads').hidden = true;
+          el.firstChild.textContent = 'The first release is on its way. ';
+        }
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>

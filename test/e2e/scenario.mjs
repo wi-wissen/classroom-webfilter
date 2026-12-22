@@ -3,10 +3,12 @@
 // 127.0.0.1), so nothing here needs the internet. The names are ones no browser
 // forces to https.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
 export const PORT = Number(process.env.PORT || 8766);
 let state = { version: 1, revision: 'start', mode: 'block', categories: ['ai'] };
+const aiList = readFileSync(new URL('../../src/lists/ai.txt', import.meta.url), 'utf8');
 let applied = '';
 let down = false;
 
@@ -19,6 +21,9 @@ export function startServer() {
         applied = url.searchParams.get('applied');
         return response.end(JSON.stringify(state));
       }
+      // A newer list, and one that is broken: there the built-in one must stay.
+      if (url.pathname === '/lists/ai.txt') return response.end(`${aiList}\nfresh.example\n`);
+      if (url.pathname === '/lists/games.txt') return response.end('<!doctype html><p>Error');
       return response.writeHead(404).end();
     }
     let post = '';
@@ -72,6 +77,9 @@ export async function run(b) {
     await b.go(site('www.talkai.info', '/c/1?x=1#y'));
     await blocked('KI');
     await b.shot('blocked');
+  });
+  await step('a newer list from the website', async () => {
+    await b.go(site('fresh.example')); await blocked('KI');
   });
   await step('other pages, and other paths of a listed site, stay open', async () => {
     await b.go(site('example.org')); await open('example.org');

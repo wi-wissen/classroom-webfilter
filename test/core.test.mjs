@@ -91,3 +91,17 @@ test('the lists of the extension', () => {
   for (const url of ['https://schulki.de/', 'https://schulki.at/', 'https://schulki.ch/', 'https://5ki.eu/', 'https://fobizz.com/', 'https://telli.schule/', 'https://www.google.com/recaptcha/api2/anchor', 'https://accounts.google.com/', 'https://docs.google.com/', 'https://m365.cloud.microsoft/', 'https://www.microsoft.com/', 'https://github.com/', 'https://de.wikipedia.org/', 'https://www.youtube.com/', 'https://www.deepl.com/', 'https://scratch.mit.edu/', 'https://anton.app/', 'https://kahoot.it/', 'https://lichess.org/', 'https://www.geogebra.org/', 'https://www.schulministerium.nrw/', 'https://www.schulmanager-online.de/']) assert.equal(act(p, url), 'pass', url);
   assert.equal(act(p, 'https://duckduckgo.com/?q=a'), 'redirect');
 });
+
+test('only a sound list from the website replaces the built-in one', () => {
+  const own = '# list\none.example\ntwo.example/path\nthree.example\nfour.example\n';
+  assert.ok(C.isUsableList(own + 'five.example\r\n', own));
+  assert.ok(C.isUsableList('one.example\ntwo.example', own));
+  assert.ok(!C.isUsableList('one.example', own), 'too short');
+  assert.ok(!C.isUsableList('', own));
+  assert.ok(!C.isUsableList('<!doctype html>\n<p>Error', own));
+  assert.ok(!C.isUsableList(own + 'com', own), 'a whole top-level domain');
+  for (const id of ['ai', 'games']) {
+    const text = readFileSync(new URL(`../src/lists/${id}.txt`, import.meta.url), 'utf8');
+    assert.ok(C.isUsableList(text, text), id);
+  }
+});

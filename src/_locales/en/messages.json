@@ -1,6 +1,7 @@
 {
   "extName": {"message": "Web filter"},
   "extDescription": {"message": "Blocks websites while the teacher has the web filter switched on."},
+  "tabTitle": {"message": "Blocked Page"},
   "blockedTitle": {"message": "Blocked Page"},
   "blockedIntro": {"message": "Your organization has blocked access to this page or website."},
   "allowOnly": {"message": "Your organization allows only certain websites at the moment."},

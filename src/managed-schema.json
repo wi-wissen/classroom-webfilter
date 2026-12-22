@@ -5,6 +5,11 @@
       "title": "Address of the filter service",
       "description": "http://127.0.0.1:<port>/<path> on this device, or an https address.",
       "type": "string"
+    },
+    "lists": {
+      "title": "Folder with the lists",
+      "description": "An https address that ends with /. Empty: only the lists that come with the extension.",
+      "type": "string"
     }
   }
 }

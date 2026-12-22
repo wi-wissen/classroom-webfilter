@@ -16,7 +16,7 @@ const id = [...createHash('sha256').update(folder).digest('hex').slice(0, 32)].m
 const policies = (process.env.CHROMIUM_POLICIES || '/etc/chromium/policies/managed:/etc/opt/chrome_for_testing/policies/managed').split(':');
 for (const path of policies) {
   await mkdir(path, { recursive: true });
-  await writeFile(`${path}/webfilter-test.json`, JSON.stringify({ '3rdparty': { extensions: { [id]: { service: `http://127.0.0.1:${PORT}/state` } } } }));
+  await writeFile(`${path}/webfilter-test.json`, JSON.stringify({ '3rdparty': { extensions: { [id]: { service: `http://127.0.0.1:${PORT}/state`, lists: `http://127.0.0.1:${PORT}/lists/` } } } }));
 }
 
 const server = await startServer();
@@ -36,7 +36,12 @@ try {
     back: () => page.goBack({ timeout: 3000 }).catch(() => {}),
     push: (path) => page.evaluate((p) => history.pushState(null, '', p), path),
     frameUrl: () => page.frames()[1].url(),
-    shot: (name) => page.screenshot({ path: `${shots}/chromium-${name}.png` }),
+    shot: async (name) => {
+      await page.screenshot({ path: `${shots}/chromium-${name}.png` });
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.screenshot({ path: `${shots}/chromium-${name}-dark.png` });
+      await page.emulateMedia({ colorScheme: null });
+    },
     idle: 35000,
   });
 } finally {
